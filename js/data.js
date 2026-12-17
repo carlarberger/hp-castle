@@ -1,16 +1,121 @@
-/* data.js — contenido del mundo. Son plantillas editables: personajes, lugares y precios. */
+/* data.js — contenido del mundo y base inicial de economía/objetos. Son plantillas editables. */
 (function (w) {
-  const C = w.Castillo, KS = C.Money.KS, KG = C.Money.KG;
+  const C = w.Castillo, KS = C.Money.KS, SG = C.Money.SG, KG = C.Money.KG;
+
+  const isPlainObj = v => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+
+  const itemCategories = {
+    heredados: {
+      id: 'heredados',
+      name: 'Objetos heredados',
+      stackable: false,
+      tradeable: false,
+      giftable: false,
+      uniqueDefault: true,
+      desc: 'Piezas familiares o irrepetibles vinculadas a la historia del personaje.'
+    },
+    ingredientes: {
+      id: 'ingredientes',
+      name: 'Ingredientes',
+      stackable: true,
+      tradeable: true,
+      giftable: true,
+      uniqueDefault: false,
+      desc: 'Consumibles, dulces y componentes para pociones.'
+    },
+    materiales: {
+      id: 'materiales',
+      name: 'Materiales',
+      stackable: true,
+      tradeable: true,
+      giftable: true,
+      uniqueDefault: false,
+      desc: 'Suministros básicos para estudio, escritura o elaboración.'
+    },
+    libros: {
+      id: 'libros',
+      name: 'Libros',
+      stackable: false,
+      tradeable: true,
+      giftable: true,
+      uniqueDefault: false,
+      desc: 'Textos, tomos de estudio y cuadernos de hechizos.'
+    },
+    accesorios: {
+      id: 'accesorios',
+      name: 'Accesorios',
+      stackable: false,
+      tradeable: true,
+      giftable: true,
+      uniqueDefault: false,
+      desc: 'Complementos de vuelo, estudio o uso diario.'
+    },
+    ropa: {
+      id: 'ropa',
+      name: 'Ropa',
+      stackable: false,
+      tradeable: true,
+      giftable: true,
+      uniqueDefault: false,
+      desc: 'Indumentaria mágica y prendas de abrigo.'
+    }
+  };
 
   C.DATA = {
+    schemaVersion: C.SCHEMA_VERSION,
+
+    currencies: {
+      base: 'knut',
+      units: [
+        { id: 'galleon', name: 'Galeón', plural: 'Galeones', label: 'Galleons', symbol: 'G', knuts: KG, perNext: null },
+        { id: 'sickle', name: 'Sickle', plural: 'Sickles', label: 'Sickles', symbol: 'S', knuts: KS, perNext: SG },
+        { id: 'knut', name: 'Knut', plural: 'Knuts', label: 'Knuts', symbol: 'K', knuts: 1, perNext: KS }
+      ],
+      rates: {
+        knutsPerSickle: KS,
+        sicklesPerGalleon: SG,
+        knutsPerGalleon: KG
+      }
+    },
+
+    transactionTypes: {
+      ingreso: { id: 'ingreso', label: 'Ingreso', flow: 'in' },
+      gasto: { id: 'gasto', label: 'Gasto', flow: 'out' },
+      compra: { id: 'compra', label: 'Compra', flow: 'out' },
+      venta: { id: 'venta', label: 'Venta', flow: 'in' },
+      deuda: { id: 'deuda', label: 'Deuda', flow: 'debt' },
+      'préstamo': { id: 'préstamo', label: 'Préstamo', flow: 'debt' },
+      herencia: { id: 'herencia', label: 'Herencia', flow: 'in' },
+      transferencia: { id: 'transferencia', label: 'Transferencia', flow: 'transfer' }
+    },
+
+    // Plantilla no canónica: editable y pensada como punto de partida libre.
+    vaultTemplate: {
+      id: 'boveda_familiar',
+      account: 'boveda_familiar',
+      name: 'Bóveda familiar (plantilla)',
+      number: 'TMP-000',
+      canonical: false,
+      editable: true,
+      initialPersonalKnuts: 20 * KG,
+      initialVaultKnuts: 50 * KG,
+      initialItems: [
+        { item: 'medallon', origin: 'Herencia familiar', location: 'inv' }
+      ],
+      vaultItems: [],
+      notes: 'Plantilla inicial no canónica para patrimonio y herencias. Ajustable libremente.'
+    },
+
+    itemCategories,
+
     items: {
-      medallon: { name: 'Medallón familiar', price: 0, cat: 'Objetos heredados', unique: true, desc: 'Herencia de tu familia. Es único.' },
-      chocolate: { name: 'Rana de chocolate', price: 7, cat: 'Ingredientes', desc: 'Dulce. A casi todos les gusta.' },
-      pluma: { name: 'Pluma de lechuza', price: 4, cat: 'Materiales', desc: 'Para correspondencia o pociones.' },
-      libro: { name: 'Libro de hechizos', price: 45, cat: 'Libros', desc: 'Notas y conjuros básicos.' },
-      ingrediente_raro: { name: 'Ingrediente raro', price: 120, cat: 'Ingredientes', desc: 'Difícil de conseguir.' },
-      escoba_acc: { name: 'Accesorio de escoba', price: 290, cat: 'Accesorios', desc: 'Para el equipo de Quidditch.' },
-      capa_bordada: { name: 'Capa bordada', price: 500, cat: 'Ropa', desc: 'Elegante y abrigada.' }
+      medallon: { name: 'Medallón familiar', price: 0, catId: 'heredados', cat: itemCategories.heredados.name, unique: true, desc: 'Herencia de tu familia. Es único.' },
+      chocolate: { name: 'Rana de chocolate', price: 7, catId: 'ingredientes', cat: itemCategories.ingredientes.name, desc: 'Dulce. A casi todos les gusta.' },
+      pluma: { name: 'Pluma de lechuza', price: 4, catId: 'materiales', cat: itemCategories.materiales.name, desc: 'Para correspondencia o pociones.' },
+      libro: { name: 'Libro de hechizos', price: 45, catId: 'libros', cat: itemCategories.libros.name, desc: 'Notas y conjuros básicos.' },
+      ingrediente_raro: { name: 'Ingrediente raro', price: 120, catId: 'ingredientes', cat: itemCategories.ingredientes.name, desc: 'Difícil de conseguir.' },
+      escoba_acc: { name: 'Accesorio de escoba', price: 290, catId: 'accesorios', cat: itemCategories.accesorios.name, desc: 'Para el equipo de Quidditch.' },
+      capa_bordada: { name: 'Capa bordada', price: 500, catId: 'ropa', cat: itemCategories.ropa.name, desc: 'Elegante y abrigada.' }
     },
 
     places: {
@@ -91,4 +196,130 @@
       tienda: { name: 'Tienda pequeña en Hogsmeade', price: 30 * KG, upkeep: 10 * KS, income: 14 * KS, minYear: 3 }
     }
   };
+
+  // ---------- Generador de UID para objetos únicos sin duplicación ----------
+  // Usa enteros positivos crecientes para mantener compatibilidad con Number(uid) en ui.js y s.nextUid++ en systems.js.
+  let detachedSeq = 1;
+
+  function itemContainers(state) {
+    if (!isPlainObj(state)) return [];
+    const lists = [];
+    if (Array.isArray(state.inv)) lists.push(state.inv);
+    if (isPlainObj(state.vault) && Array.isArray(state.vault.items)) lists.push(state.vault.items);
+    return lists;
+  }
+
+  function collectUsedUids(state, extra) {
+    const used = new Set();
+    for (const list of itemContainers(state)) {
+      for (const entry of list) {
+        if (isPlainObj(entry) && Number.isSafeInteger(entry.uid) && entry.uid > 0) {
+          used.add(entry.uid);
+        }
+      }
+    }
+    if (extra) {
+      for (const id of extra) {
+        if (Number.isSafeInteger(id) && id > 0) used.add(id);
+      }
+    }
+    return used;
+  }
+
+  const Uid = {
+    next(state, extraUsed) {
+      const used = collectUsedUids(state, extraUsed);
+      let candidate = isPlainObj(state)
+        ? Math.max(1, Number.isSafeInteger(state.nextUid) ? state.nextUid : 1)
+        : detachedSeq;
+      while (used.has(candidate)) candidate++;
+      if (isPlainObj(state)) {
+        state.nextUid = candidate + 1;
+      } else {
+        detachedSeq = candidate + 1;
+      }
+      return candidate;
+    },
+
+    isUnique(itemId) {
+      const def = C.DATA.items[itemId];
+      return Boolean(def && def.unique);
+    },
+
+    hasUnique(state, itemId) {
+      if (!this.isUnique(itemId)) return false;
+      for (const list of itemContainers(state)) {
+        if (list.some(entry => isPlainObj(entry) && entry.item === itemId)) return true;
+      }
+      return false;
+    },
+
+    createItem(state, itemId, opts = {}) {
+      if (!C.DATA.items[itemId]) return null;
+      if (this.hasUnique(state, itemId)) return null;
+      const uid = this.next(state);
+      return {
+        uid,
+        item: itemId,
+        origin: typeof opts.origin === 'string' && opts.origin.trim() ? opts.origin.trim() : 'Desconocido'
+      };
+    },
+
+    sync(state) {
+      if (!isPlainObj(state)) return { nextUid: detachedSeq, fixedUids: 0, removedDuplicates: 0 };
+      const seenUids = new Set();
+      const seenUnique = new Set();
+      let maxUid = 0;
+      let fixedUids = 0;
+      let removedDuplicates = 0;
+
+      const cleanList = list => {
+        if (!Array.isArray(list)) return [];
+        const out = [];
+        for (const entry of list) {
+          if (!isPlainObj(entry) || typeof entry.item !== 'string' || !entry.item) continue;
+          if (this.isUnique(entry.item)) {
+            if (seenUnique.has(entry.item)) {
+              removedDuplicates++;
+              continue;
+            }
+            seenUnique.add(entry.item);
+          }
+          const copy = Object.assign({}, entry);
+          if (Number.isSafeInteger(copy.uid) && copy.uid > 0 && !seenUids.has(copy.uid)) {
+            seenUids.add(copy.uid);
+            if (copy.uid > maxUid) maxUid = copy.uid;
+          } else {
+            copy.uid = null;
+          }
+          out.push(copy);
+        }
+        return out;
+      };
+
+      state.inv = cleanList(state.inv);
+      if (isPlainObj(state.vault)) state.vault.items = cleanList(state.vault.items);
+
+      let cursor = Math.max(1, Number.isSafeInteger(state.nextUid) ? state.nextUid : 1, maxUid + 1);
+      const assign = list => {
+        for (const entry of list) {
+          if (entry.uid == null) {
+            while (seenUids.has(cursor)) cursor++;
+            entry.uid = cursor;
+            seenUids.add(cursor);
+            if (cursor > maxUid) maxUid = cursor;
+            cursor++;
+            fixedUids++;
+          }
+        }
+      };
+      assign(state.inv);
+      if (isPlainObj(state.vault)) assign(state.vault.items);
+      state.nextUid = Math.max(cursor, maxUid + 1);
+      return { nextUid: state.nextUid, fixedUids, removedDuplicates };
+    }
+  };
+
+  C.Uid = Uid;
+  C.DATA.uid = Uid;
 })(window);
