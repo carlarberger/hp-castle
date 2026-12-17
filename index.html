@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>El Castillo</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <section id="start" class="screen">
+    <h1>El Castillo</h1>
+    <p>Simulador de vida mágica · versión base</p>
+    <label>Nombre <input id="in-name" maxlength="24" placeholder="Tu nombre"></label>
+    <label>Casa
+      <select id="in-house">
+        <option>Gryffindor</option><option>Slytherin</option>
+        <option>Ravenclaw</option><option>Hufflepuff</option>
+      </select>
+    </label>
+    <button id="btn-new">Nueva partida</button>
+    <button id="btn-continue" hidden>Continuar</button>
+    <button id="btn-reset" class="ghost" hidden>Borrar partida</button>
+  </section>
+
+  <section id="game" hidden>
+    <header id="top"></header>
+    <div class="controls">
+      <button data-act="pause">Pausa / Play</button>
+      <button data-act="speed" data-id="1">x1</button>
+      <button data-act="speed" data-id="2">x2</button>
+      <button data-act="speed" data-id="4">x4</button>
+      <button data-act="save">Guardar</button>
+      <button data-act="menu">Menú</button>
+    </div>
+    <main class="layout">
+      <section id="place" class="card"></section>
+      <aside class="card">
+        <nav id="tabs"></nav>
+        <div id="panel"></div>
+      </aside>
+    </main>
+  </section>
+
+  <!-- Orden de carga importante: núcleo -> datos -> sistemas -> interfaz -->
+  <script src="js/core.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/systems.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
